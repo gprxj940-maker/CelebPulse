@@ -8,10 +8,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
+def _get_secret(key: str, default: str = "") -> str:
+    """os.getenv → st.secrets 순서로 시크릿 조회"""
+    val = os.getenv(key, "")
+    if val:
+        return val
+    try:
+        import streamlit as st
+        return st.secrets.get(key, default)
+    except Exception:
+        return default
+
+
 class Settings(BaseModel):
     # Supabase
-    supabase_url: str = os.getenv("SUPABASE_URL", "")
-    supabase_key: str = os.getenv("SUPABASE_KEY", "")
+    supabase_url: str = _get_secret("SUPABASE_URL")
+    supabase_key: str = _get_secret("SUPABASE_KEY")
 
     # Naver Data Lab API
     naver_client_id: str = os.getenv("NAVER_CLIENT_ID", "")
