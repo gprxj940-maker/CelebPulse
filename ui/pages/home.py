@@ -146,7 +146,16 @@ def _render_posts(supabase, sort_by: str):
             st.info("수집된 글이 없습니다.")
             return
 
+        # 중복 제거: 같은 제목의 글은 첫 번째만 표시
+        seen_titles = set()
+        posts = []
         for post in resp.data:
+            title = post.get("title", "").strip()
+            if title and title not in seen_titles:
+                seen_titles.add(title)
+                posts.append(post)
+
+        for post in posts:
             platform = post.get("platform", "")
             label = PLATFORM_LABELS.get(platform, platform)
             color = PLATFORM_COLORS.get(platform, "#888")
