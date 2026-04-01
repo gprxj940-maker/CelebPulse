@@ -12,6 +12,7 @@ from collectors.realtime_rank.zum_rank import ZumRankCollector
 from database.supabase_client import get_supabase
 from analyzers.celeb_detector import CelebDetector
 from collectors.post_filter import GAME_KEYWORDS, SPORTS_KEYWORDS, ISSUE_OVERRIDE_KEYWORDS
+from analyzers.sentiment import classify_category
 from utils.logger import logger
 
 
@@ -262,6 +263,7 @@ class RealTimeRankCollector:
                     "score": item["score"],
                     "appearances": item["appearances"],
                     "detail": item["detail"],
+                    "category": classify_category(item["keyword"]),
                     "created_at": now,
                 }
                 for item in merged_rankings

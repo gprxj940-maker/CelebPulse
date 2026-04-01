@@ -44,12 +44,12 @@ def render_home():
     tab_ent, tab_social = st.tabs(["연예", "사회이슈"])
 
     with tab_ent:
-        _render_main_view(supabase)
+        _render_main_view(supabase, category="entertainment")
     with tab_social:
-        _render_main_view(supabase)
+        _render_main_view(supabase, category="social_issue")
 
 
-def _render_main_view(supabase):
+def _render_main_view(supabase, category: str = "entertainment"):
     col_left, col_right = st.columns([3, 2])
 
     # === 실시간 검색순위 ===
@@ -59,6 +59,7 @@ def _render_main_view(supabase):
             resp = (
                 supabase.table("realtime_rankings")
                 .select("keyword, final_rank, score, appearances, detail")
+                .eq("category", category)
                 .order("created_at", desc=True)
                 .limit(100)
                 .execute()
@@ -105,6 +106,7 @@ def _render_main_view(supabase):
             surge = (
                 supabase.table("trending_issues")
                 .select("keyword, severity, detail, created_at")
+                .eq("category", category)
                 .order("created_at", desc=True)
                 .limit(10)
                 .execute()
@@ -127,16 +129,17 @@ def _render_main_view(supabase):
     tab_new, tab_top = st.tabs(["🆕 최신글", "🔥 인기글"])
 
     with tab_new:
-        _render_posts(supabase, "collected_at")
+        _render_posts(supabase, "collected_at", category)
     with tab_top:
-        _render_posts(supabase, "views")
+        _render_posts(supabase, "views", category)
 
 
-def _render_posts(supabase, sort_by: str):
+def _render_posts(supabase, sort_by: str, category: str = "entertainment"):
     try:
         resp = (
             supabase.table("community_posts")
             .select("title, platform, views, comments, url, collected_at")
+            .eq("category", category)
             .order(sort_by, desc=True)
             .limit(20)
             .execute()

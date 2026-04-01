@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS realtime_rankings (
     score REAL,
     appearances INTEGER,
     detail JSONB,
+    category TEXT DEFAULT 'entertainment',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_rankings_created ON realtime_rankings(created_at);
@@ -64,6 +65,7 @@ CREATE TABLE IF NOT EXISTS community_posts (
     comments INTEGER DEFAULT 0,
     likes INTEGER DEFAULT 0,
     sentiment TEXT,
+    category TEXT DEFAULT 'entertainment',
     posted_at TIMESTAMPTZ,
     collected_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -106,6 +108,7 @@ CREATE TABLE IF NOT EXISTS trending_issues (
     trigger_type TEXT,
     severity TEXT,
     detail JSONB,
+    category TEXT DEFAULT 'entertainment',
     notified BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );

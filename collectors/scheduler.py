@@ -7,6 +7,7 @@ from collectors.community.dcinside import DCInsideCommunityCollector
 from collectors.community.efm import EFCommunityCollector
 from collectors.nate_news import NateNewsCollector
 from collectors.post_filter import filter_posts
+from analyzers.sentiment import classify_category
 from analyzers.trend_detector import TrendDetector
 from notifications.telegram import TelegramNotifier
 from database.supabase_client import get_supabase
@@ -72,10 +73,11 @@ class CollectionScheduler:
                         logger.info(f"[{collector.name}] 새 글 없음 (전체 중복)")
                         continue
 
-                    # 새 글만 insert
+                    # 새 글만 insert (카테고리 자동 분류)
                     saved = 0
                     for post in new_posts:
                         try:
+                            post["category"] = classify_category(post.get("title", ""))
                             supabase.table("community_posts").insert(post).execute()
                             saved += 1
                         except Exception:

@@ -39,6 +39,13 @@ SOCIAL_ISSUE_KEYWORDS = {
 }
 
 
+def classify_category(text: str) -> str:
+    """텍스트에 사회이슈 키워드가 포함되면 'social_issue', 아니면 'entertainment'"""
+    if any(kw in text for kw in SOCIAL_ISSUE_KEYWORDS):
+        return "social_issue"
+    return "entertainment"
+
+
 class SentimentAnalyzer:
     """
     한국어 감성 분석기 (경량)

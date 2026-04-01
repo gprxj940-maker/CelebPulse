@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from typing import Dict, List
 from database.supabase_client import get_supabase
-from analyzers.sentiment import SOCIAL_ISSUE_KEYWORDS
+from analyzers.sentiment import SOCIAL_ISSUE_KEYWORDS, classify_category
 from utils.logger import logger
 
 
@@ -55,11 +55,8 @@ class TrendDetector:
                     else:
                         continue
 
-                    # 사회이슈 키워드면 카테고리 자동 분류
                     keyword = item["keyword"]
-                    category = "social_issue" if any(
-                        sw in keyword for sw in SOCIAL_ISSUE_KEYWORDS
-                    ) else "entertainment"
+                    category = classify_category(keyword)
 
                     issues.append({
                         "keyword": keyword,
@@ -92,6 +89,7 @@ class TrendDetector:
                     "trigger_type": issue["trigger_type"],
                     "severity": issue["severity"],
                     "detail": issue["detail"],
+                    "category": issue.get("category", "entertainment"),
                     "notified": False,
                 }
                 for issue in issues
